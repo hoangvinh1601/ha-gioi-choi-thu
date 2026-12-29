@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Hạ Giới: chơi thử Hẻm 26</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#123f49;color:#fff7e4;font:500 16px/1.45 "Baloo 2",system-ui,sans-serif;color-scheme:dark;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 14px;background:#0d323b}
+h1{font-size:20px;line-height:1.1;font-weight:800;margin:0;margin-inline-end:auto}
+button{font:700 16px/1 inherit;font-family:inherit;color:#0d323b;background:#ffd25e;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button.p{background:#2a7a86;color:#fff7e4}
+button:focus-visible{outline:3px solid #ff5fa2;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+main{flex:1;position:relative;background:#0a262d;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#cho{position:absolute;inset:0;background:#0a262d url(nen.jpg) center/cover;display:flex;align-items:flex-end}
+#cho>div{width:100%;padding:18px 20px 22px;background:#0d323be8}
+#cho p{margin:0 0 10px;font-size:18px;max-width:70ch}
+#v{height:14px;border-radius:7px;background:#ffffff2e;overflow:hidden}
+#v i{display:block;height:100%;width:0;background:#ffd25e}
+footer{padding:5px 14px 7px;background:#0d323b;font-size:14px}
+footer b{color:#ffd25e}
+@media(max-width:600px){footer{display:none}button{padding:0 11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Hẻm 26, bản chơi thử</h1>
+<button class="p" data-g="9" disabled>Sáng</button>
+<button class="p" data-g="17" disabled>Chiều</button>
+<button class="p" data-g="20" disabled>Đêm</button>
+<button id="to">Toàn màn hình</button>
+</header>
+<main id="k">
+<canvas id="c" tabindex="0"></canvas>
+<div id="cho"><div><p id="t">Đang tải game…</p><div id="v"><i></i></div></div></div>
+</main>
+<footer><b>WASD</b> đi · <b>E</b> chạm, vào nhà, nói chuyện · <b>Space</b> đánh · <b>Shift</b> né · <b>J</b> nhảy · <b>Esc</b> cài đặt. Cần bàn phím.</footer>
+<script src="hagioi.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 2, "nen": 35969391, "that": 36905248}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const tong=P.wasm.nen+P.pck.nen;let xong=0;
+const goc=window.fetch.bind(window);
+const lay=async ten=>{
+  const r=await goc(ten);
+  if(!r.ok)throw Error('Không tải được '+ten+' ('+r.status+')');
+  const d=r.body.getReader(),m=[];
+  for(;;){const{done,value}=await d.read();if(done)break;m.push(value);xong+=value.length;
+    bar.style.width=(100*xong/tong).toFixed(1)+'%';t.textContent='Đang tải game: '+(xong/1048576).toFixed(0)+' trên '+(tong/1048576).toFixed(0)+' MB';}
+  return new Blob(m);
+};
+const ghep=async(q,kieu)=>{
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin')));
+  const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(s,{headers:{'Content-Type':kieu}});
+};
+window.fetch=(u,o)=>{
+  const n=String(u.url||u);
+  if(n.endsWith('.wasm'))return ghep(P.wasm,'application/wasm');
+  if(n.endsWith('.pck'))return ghep(P.pck,'application/octet-stream');
+  return goc(u,o);
+};
+const hong=e=>{t.textContent='Game chưa mở được trên trình duyệt này: '+(e&&e.message||e);console.error(e)};
+const thieu=Engine.getMissingFeatures({threads:false});
+if(thieu.length)hong('thiếu '+thieu.join(', '));
+else new Engine({canvas:$('c'),executable:'hagioi',mainPack:'hagioi.pck',canvasResizePolicy:0,focusCanvas:true,args:[],fileSizes:{'hagioi.wasm':P.wasm.that,'hagioi.pck':P.pck.that},
+  onPrintError:(...a)=>console.error(...a)}).startGame({onProgress(){}}).then(()=>{
+    $('cho').remove();document.querySelectorAll('[data-g]').forEach(b=>{b.disabled=false});$('c').focus();
+  }).catch(hong);
+const co=()=>{const k=$('k').getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);$('c').width=Math.round(k.width*d);$('c').height=Math.round(k.height*d)};
+co();const theo=new ResizeObserver(co);theo.observe($('k'));
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{window.hemDatGio&&window.hemDatGio(+b.dataset.g);$('c').focus()});
+$('to').onclick=()=>{$('k').requestFullscreen?.().catch(()=>{t.textContent=''});$('c').focus()};
+}
+</script>
+</body>
+</html>
