@@ -45,7 +45,7 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 5, "nen": 122354396, "that": 123988832}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 6, "nen": 142768127, "that": 144662804}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
 const lay=async ten=>{
@@ -57,7 +57,7 @@ const lay=async ten=>{
   return new Blob(m);
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=47b76e3a')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=233f0167')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
 };
