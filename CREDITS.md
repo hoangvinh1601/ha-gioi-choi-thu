@@ -3,6 +3,18 @@
 Hình 2D, âm thanh, nhạc, cốt truyện và câu thoại là của dự án Hạ Giới. Không được dùng lại khi chưa có đồng ý.
 Chữ trên biển hiệu vẽ bằng Be Vietnam Pro, chữ của trang bằng Baloo 2 (Google Fonts, SIL Open Font License 1.1).
 
+Hình 3D trong hang (tải riêng khi bước vào):
+
+- Đồ vật, vũ khí, xe, quần áo Việt Nam trong hang: tự dựng, thuộc dự án.
+- Cây, bụi, cỏ, hoa, đá: ez-tree (https://github.com/dgreenheck/ez-tree), Copyright (c) 2024 Daniel Greenheck, giấy phép MIT.
+- Hạc, phượng: ví dụ của three.js (https://github.com/mrdoob/three.js), Copyright (c) 2010-2026 three.js authors, giấy phép MIT.
+- Vân đá, vài loại đá và cây: Poly Haven (https://polyhaven.com), CC0.
+- Thân người, tóc, một phần quần áo: MakeHuman và MPFB (https://static.makehumancommunity.org), CC0.
+- Hoạt ảnh nhân vật, một phần thú: Quaternius (https://quaternius.com), CC0.
+- Hổ, rùa, rồng: OpenGameArt (https://opengameart.org), CC0.
+
+Điều khoản MIT đầy đủ ở cuối trang, áp dụng cho Godot, ez-tree và three.js.
+
 Game chạy bằng Godot Engine 4.7 (https://godotengine.org/license), giấy phép MIT:
 
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).

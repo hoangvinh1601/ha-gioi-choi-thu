@@ -46,7 +46,7 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 6, "nen": 154770389, "that": 157009520}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 6, "nen": 154945021, "that": 157182436}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
 const lay=async ten=>{
@@ -58,14 +58,24 @@ const lay=async ten=>{
   return new Blob(m);
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=0ff0319c')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=3ec40afa')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
+};
+// Hình 3D (h*.bin) do game gọi khi bước vào hang: giữ trong kho của trình duyệt cho lần sau, bỏ bản cũ của cùng phần đó. Kho không dùng được thì tải thẳng.
+const giu3D=async(u,o)=>{
+  const k=window.caches&&await caches.open('ha-gioi-3d').catch(()=>null),co=k&&await k.match(u);
+  if(co)return co;
+  const r=await goc(u,o);
+  if(k&&r.ok){const p=new URL(u).pathname,b=r.clone();
+    k.keys().then(ds=>Promise.all(ds.filter(d=>new URL(d.url).pathname===p).map(d=>k.delete(d)))).then(()=>k.put(u.replace(/&lai=.*/,''),b)).catch(()=>{})}
+  return r;
 };
 window.fetch=(u,o)=>{
   const n=String(u.url||u);
   if(n.endsWith('.wasm'))return ghep(P.wasm,'application/wasm');
   if(n.endsWith('.pck'))return ghep(P.pck,'application/octet-stream');
+  if(/\/h\d+\.bin\?/.test(n))return giu3D(n,o);
   return goc(u,o);
 };
 const hong=e=>{t.textContent='Game chưa mở được trên trình duyệt này: '+(e&&e.message||e);console.error(e)};
