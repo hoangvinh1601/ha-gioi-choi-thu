@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>Hạ Giới: chơi thử Hẻm 26</title>
+<title>Hạ Giới: Bến Gòn năm 26</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ footer b{color:#ffd25e}
 </head>
 <body>
 <header>
-<h1>Hẻm 26, bản chơi thử</h1>
+<h1>Bến Gòn năm 26, bản chơi thử</h1>
 <button class="p" data-g="9" disabled>Sáng</button>
 <button class="p" data-g="17" disabled>Chiều</button>
 <button class="p" data-g="20" disabled>Đêm</button>
@@ -46,7 +46,7 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 6, "nen": 146970240, "that": 149123512}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 6, "nen": 148076560, "that": 150247100}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
 const lay=async ten=>{
@@ -58,7 +58,7 @@ const lay=async ten=>{
   return new Blob(m);
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=3f6bbd00')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=871b7400')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
 };
