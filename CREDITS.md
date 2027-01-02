@@ -2,6 +2,7 @@
 
 Hình 2D, âm thanh, nhạc, cốt truyện và câu thoại là của dự án Hạ Giới. Không được dùng lại khi chưa có đồng ý.
 Chữ trên biển hiệu vẽ bằng Be Vietnam Pro, chữ của trang bằng Baloo 2 (Google Fonts, SIL Open Font License 1.1).
+Ký hiệu trong bảng (mũi tên, dấu kiểm, sao, ổ khoá...) rút gọn từ Noto Sans Math và Noto Sans Symbols 2, Copyright 2022 The Noto Project Authors (https://github.com/notofonts), SIL Open Font License 1.1, điều khoản đầy đủ ở OFL.txt.
 
 Hình 3D trong hang (tải riêng khi bước vào):
 

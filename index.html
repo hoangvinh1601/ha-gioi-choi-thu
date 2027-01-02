@@ -46,29 +46,34 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 163739227, "that": 167057084}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 168721934, "that": 172080812}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
+// Kho của trình duyệt: bộ nhớ đệm thường không giữ nổi tệp 26 MB, lần nào mở lại cũng tải đủ 166 MB. Tên có mã bản (?v=) mới cất; bản mới về thì bỏ bản cũ của đúng phần đó.
+const moKho=()=>window.caches?caches.open('ha-gioi-3d').catch(()=>null):null;
+const cat=async(k,u,r)=>{const p=new URL(u).pathname;for(const d of await k.keys())if(new URL(d.url).pathname===p)await k.delete(d);await k.put(u,r)};
+const choCat=[];      // phần vừa tải, cất sau khi vào game cho khỏi giành đĩa và mạng lúc đang mở
 const lay=async ten=>{
-  const r=await goc(ten);
+  const u=new URL(ten,location.href).href,k=u.includes('?v=')?await moKho():null,co=k&&await k.match(u).catch(()=>null);
+  const r=co||await goc(ten);
   if(!r.ok)throw Error('Không tải được '+ten+' ('+r.status+')');
   const d=r.body.getReader(),m=[];
   for(;;){const{done,value}=await d.read();if(done)break;m.push(value);xong+=value.length;
     bar.style.width=(100*xong/tong).toFixed(1)+'%';t.textContent='Đang tải game: '+(xong/1048576).toFixed(0)+' trên '+(tong/1048576).toFixed(0)+' MB';}
-  return new Blob(m);
+  const b=new Blob(m);if(k&&!co)choCat.push([u,b]);
+  return b;
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=c6e96657')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=95815660')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
 };
 // Hình 3D (h*.bin) do game gọi khi bước vào hang, hình đường nối (duong_*.bin) khi ở gần đầu đường: giữ trong kho của trình duyệt cho lần sau, bỏ bản cũ của cùng phần đó. Kho không dùng được thì tải thẳng.
 const giu3D=async(u,o)=>{
-  const k=window.caches&&await caches.open('ha-gioi-3d').catch(()=>null),co=k&&await k.match(u);
+  const k=await moKho(),co=k&&await k.match(u);
   if(co)return co;
   const r=await goc(u,o);
-  if(k&&r.ok){const p=new URL(u).pathname,b=r.clone();
-    k.keys().then(ds=>Promise.all(ds.filter(d=>new URL(d.url).pathname===p).map(d=>k.delete(d)))).then(()=>k.put(u.replace(/&lai=.*/,''),b)).catch(()=>{})}
+  if(k&&r.ok)cat(k,u.replace(/&lai=.*/,''),r.clone()).catch(()=>{});
   return r;
 };
 window.fetch=(u,o)=>{
@@ -84,6 +89,7 @@ if(thieu.length)hong('thiếu '+thieu.join(', '));
 else new Engine({canvas:$('c'),executable:'hagioi',mainPack:'hagioi.pck',canvasResizePolicy:0,focusCanvas:true,args:[],fileSizes:{'hagioi.wasm':P.wasm.that,'hagioi.pck':P.pck.that},
   onPrintError:(...a)=>console.error(...a)}).startGame({onProgress(){}}).then(()=>{
     $('cho').remove();document.querySelectorAll('button').forEach(b=>{b.disabled=false});$('c').focus();setTimeout(tuChinh,6000);
+    setTimeout(async()=>{const k=choCat.length&&await moKho();for(const[u,b]of choCat.splice(0))if(k)await cat(k,u,new Response(b)).catch(()=>{})},4000);
   }).catch(hong);
 // Độ nét của hình: bằng màn hình; máy không theo kịp thì hạ dần, thấp nhất vẫn một điểm hình cho một điểm trang nên chữ không vỡ.
 let net=1;
