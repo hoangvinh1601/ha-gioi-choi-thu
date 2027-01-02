@@ -47,7 +47,7 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 169379641, "that": 172746608}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 169381858, "that": 172749696}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
 // Kho của trình duyệt: bộ nhớ đệm thường không giữ nổi tệp 26 MB, lần nào mở lại cũng tải đủ 166 MB. Tên có mã bản (?v=) mới cất; bản mới về thì bỏ bản cũ của đúng phần đó.
@@ -65,7 +65,7 @@ const lay=async ten=>{
   return b;
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=c42bde08')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=801c781f')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
 };
