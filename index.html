@@ -26,6 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:no
 footer{padding:5px 14px 7px;background:#0d323b;font-size:14px}
 footer b{color:#ffd25e}
 @media(max-width:600px){footer{display:none}button{padding:0 11px}}
+.bao{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:8px;background:#0d323bee;color:#ffe9b0;font-size:16px;z-index:5}
 </style>
 </head>
 <body>
@@ -46,7 +47,7 @@ footer b{color:#ffd25e}
 <script>
 {
 const $=i=>document.getElementById(i),t=$('t'),bar=document.querySelector('#v i');
-const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 168721934, "that": 172080812}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
+const P={"wasm": {"ten": "w", "so": 1, "nen": 10111653, "that": 39509339}, "pck": {"ten": "p", "so": 7, "nen": 169379641, "that": 172746608}};   // {wasm:[tên,số phần,cỡ thật], pck:[...]}
 const tong=P.wasm.nen+P.pck.nen;let xong=0;
 const goc=window.fetch.bind(window);
 // Kho của trình duyệt: bộ nhớ đệm thường không giữ nổi tệp 26 MB, lần nào mở lại cũng tải đủ 166 MB. Tên có mã bản (?v=) mới cất; bản mới về thì bỏ bản cũ của đúng phần đó.
@@ -64,7 +65,7 @@ const lay=async ten=>{
   return b;
 };
 const ghep=async(q,kieu)=>{
-  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=95815660')));
+  const b=await Promise.all(Array.from({length:q.so},(_,i)=>lay(q.ten+i+'.bin?v=c42bde08')));
   const s=new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(s,{headers:{'Content-Type':kieu}});
 };
@@ -92,21 +93,30 @@ else new Engine({canvas:$('c'),executable:'hagioi',mainPack:'hagioi.pck',canvasR
     setTimeout(async()=>{const k=choCat.length&&await moKho();for(const[u,b]of choCat.splice(0))if(k)await cat(k,u,new Response(b)).catch(()=>{})},4000);
   }).catch(hong);
 // Độ nét của hình: bằng màn hình; máy không theo kịp thì hạ dần, thấp nhất vẫn một điểm hình cho một điểm trang nên chữ không vỡ.
-let net=1;
-const day=()=>Math.min(window.devicePixelRatio||1,2),ti=()=>Math.max(Math.min(1,day()),day()*net);
+// Khu 2D và hang 3D giữ độ nét riêng: hang nặng làm hạ độ nét thì ra khỏi hang hình nét lại ngay. Nâng lại chỉ khi nhẹ liền ba lượt đo; nâng mà chậm thì trả về và lần thử sau cách lâu gấp đôi, nên hình không lúc nét lúc mờ.
+const net=[1,1],cho=[0,0],phat=[1,1];let khu=0;      // khu: 0 ngoài trời, 1 trong hang, -1 đang dựng hang (không đo)
+const day=()=>Math.min(window.devicePixelRatio||1,2),ti=()=>Math.max(Math.min(1,day()),day()*net[Math.max(khu,0)]);
+window.hemKhu3D=k=>{khu=k;co()};
 const doKhung=()=>new Promise(xong=>{const g=[];let m=0;const f=t=>{if(document.hidden)m=0;else{if(m)g.push(t-m);m=t}if(g.length<180)requestAnimationFrame(f);else xong(g.sort((a,b)=>a-b)[90])};requestAnimationFrame(f)});
-const tuChinh=async()=>{for(;;){
-  const cu=await doKhung();if(cu<21||ti()<=1){await new Promise(r=>setTimeout(r,20000));continue}
-  const giu=net;net=Math.max(1/day(),net*.85);co();const moi=await doKhung();
-  if(moi>cu*.92){net=giu;co();return}}};      // chậm không phải vì card hình: trả lại độ nét
-const co=()=>{const k=$('k').getBoundingClientRect(),d=ti();$('c').width=Math.round(k.width*d);$('c').height=Math.round(k.height*d)};
+const ngu=ms=>new Promise(r=>setTimeout(r,ms));
+const tuChinh=async()=>{for(let nhe=0;;){
+  const k=khu;if(k<0){await ngu(1000);continue}
+  const cu=await doKhung(),doi=net[k];if(k!==khu){nhe=0;continue}
+  const cham=cu>=21;nhe=cu<18?nhe+1:0;
+  if(performance.now()<cho[k]||!(cham?ti()>1:nhe>2&&doi<1)){await ngu(cham?10000:5000);continue}
+  nhe=0;net[k]=cham?Math.max(1/day(),doi*.85):Math.min(1,doi/.85);co();
+  const moi=await doKhung();
+  if(k===khu&&(cham?moi>cu*.92:moi>=20)){net[k]=doi;co();cho[k]=performance.now()+6e4*phat[k];phat[k]*=2}}};      // hạ mà không nhanh hơn, hoặc nâng mà chậm: trả lại
+const co=()=>{const k=$('k').getBoundingClientRect(),d=ti();const c=$('c'),w=Math.round(k.width*d),h=Math.round(k.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}};
 co();const theo=new ResizeObserver(co);theo.observe($('k'));
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{window.hemDatGio&&window.hemDatGio(+b.dataset.g);$('c').focus()});
 $('do').onclick=()=>{window.hemSoDo&&window.hemSoDo();$('c').focus()};
 // Bấm chuột ra ngoài khung game (đầu trang, chân trang) làm khung mất bàn phím: luôn trả lại cho game.
 addEventListener('pointerup',()=>setTimeout(()=>$('c').focus()));
 for(const n of['keydown','keyup'])addEventListener(n,e=>{const c=$('c');if(e.target===c||!e.isTrusted||e.target.closest?.('button'))return;c.focus();c.dispatchEvent(new KeyboardEvent(n,e));e.preventDefault()});
-$('to').onclick=()=>{$('k').requestFullscreen?.().catch(()=>{t.textContent=''});$('c').focus()};
+// Trình duyệt từ chối (hay không có) toàn màn hình thì nói ra và chỉ cách khác
+const bao=s=>{const d=document.createElement('p');d.className='bao';d.textContent=s;$('k').append(d);setTimeout(()=>d.remove(),6000)};
+$('to').onclick=()=>{const c='Trình duyệt không cho mở toàn màn hình từ nút này. Bạn bấm F11 nhé.';const r=$('k').requestFullscreen?.();r?r.catch(()=>bao(c)):bao(c);$('c').focus()};
 }
 </script>
 </body>
